@@ -1,19 +1,24 @@
 # Artisan Game Engine (Successor to Tri Engine (Hopefully))
 
 TODO:
+- Remove ifunc and replace with ifdefs/hardcode for now, find a way to get cpu flags and use those later
+- Put platform dependent part of print to platform layers
+- Library init for projects using libc (Example: page size for memory )
+- *** https://www.akkadia.org/drepper/tls.pdf
 Some platforms don't support some features such as windowing or virtual memory.
 - Maybe define function names as macros on those platforms to put a compile time error like SDL does?
+- Should separate the platform abstraction from the core lib
 
 Core lib 3 rev.
 - [x] **Types**
 - [x] **Type limits**
 - [x] **Common macros (assert, static assert, threadlocal, defer, API(import/export) etc.)**
     - [x] **Platform and compiler detection**
-- [ ] **Logging (Use libc first, switch after OS IO abstractions(I got carried away :D))**
-- [ ] **Formatting** (snprintf)
-- [ ] **Tests**
+- [x] **Logging (Use libc first, switch after OS IO abstractions(I got carried away :D))**
+- [x] **Formatting** (snprintf)
+- [x] **Tests**
 - [ ] Memory
-    - [ ] CString
+    - [x] CString
     - [ ] Allocators (Do not start until OS memory abstractions, otherwise logic will change for platforms with virtual memory)
         - [ ] Arena
         - [ ] Stack

@@ -1,2 +1,5 @@
+*.rdi
 main
+main_win32.exe
 test
+main_stdlib
