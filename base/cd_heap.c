@@ -33,28 +33,6 @@ struct cd_heap_free_s {
     struct cd_heap_free_s* next;
 };
 
-/* Maps size bytes (multiple of the page size) aligned to CD_HEAP_CHUNK_SIZE. */
-static void* cd_heap_map_aligned(usize size) {
-    usize total = size + CD_HEAP_CHUNK_SIZE;
-    u8* base = (u8*)cd_platform_map_memory(total);
-    u8* chunk;
-    usize head;
-    usize tail;
-
-    if (!base)
-        return 0;
-
-    chunk = (u8*)CD_ALIGN_UP(base, CD_HEAP_CHUNK_SIZE);
-    head = (usize)(chunk - base);
-    tail = total - head - size;
-
-    if (head)
-        cd_platform_unmap_memory(base, head);
-    if (tail)
-        cd_platform_unmap_memory(chunk + size, tail);
-    return chunk;
-}
-
 /* Index of the highest set bit, v != 0. */
 static usize cd_heap_fls(usize v) {
     return (usize)(63 - cd_bithacks_count_leading_zeros_u64(v));
@@ -88,7 +66,8 @@ static usize cd_heap_class_size(usize cls) {
 
 static b8 cd_heap_new_chunk(cd_heap_t* heap, usize cls, usize block_size) {
     cd_heap_chunk_t* chunk =
-        (cd_heap_chunk_t*)cd_heap_map_aligned(CD_HEAP_CHUNK_SIZE);
+        (cd_heap_chunk_t*)cd_platform_map_memory_aligned(CD_HEAP_CHUNK_SIZE,
+                                                         CD_HEAP_CHUNK_SIZE);
     if (!chunk)
         return CD_FALSE;
 
@@ -111,7 +90,8 @@ static void* cd_heap_alloc_large(usize size) {
         return NULL; /* g_platform_info not initialized */
 
     map_size = CD_ALIGN_UP(size + CD_HEAP_HEADER_SIZE, page_size);
-    chunk = (cd_heap_chunk_t*)cd_heap_map_aligned(map_size);
+    chunk = (cd_heap_chunk_t*)cd_platform_map_memory_aligned(map_size,
+                CD_HEAP_CHUNK_SIZE);
     if (!chunk)
         return NULL;
 

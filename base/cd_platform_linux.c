@@ -170,4 +170,25 @@ static void cd_platform_unmap_memory(void* ptr, usize size) {
     munmap(ptr, size);
 }
 
+static void* cd_platform_map_memory_aligned(usize size, usize alignment) {
+    usize total = size + alignment;
+    u8* base = (u8*)cd_platform_map_memory(total);
+    u8* aligned;
+    usize head;
+    usize tail;
+
+    if (!base)
+        return 0;
+
+    aligned = (u8*)CD_ALIGN_UP(base, alignment);
+    head = (usize)(aligned - base);
+    tail = total - head - size;
+
+    if (head)
+        cd_platform_unmap_memory(base, head);
+    if (tail)
+        cd_platform_unmap_memory(aligned + size, tail);
+    return aligned;
+}
+
 #endif /* CD_PLATFORM_LINUX */

@@ -28,7 +28,7 @@ static const char* const g_cd_print_ansi_colors[CD_PRINT_COLOR_COUNT] = {
 static ssize cd_print_write_all(cd_print_stream_t stream, const void* buf,
                                 usize count) {
     const u8* bytes = (const u8*)buf;
-    i32 fd = stream;
+    i32 fd = (i32)stream;
     usize written = 0;
 
     if (!buf)
@@ -114,7 +114,7 @@ static ssize cd_print_write_all(cd_print_stream_t stream, const void* buf,
             (remaining > WRITE_CHUNK_MAX) ? WRITE_CHUNK_MAX : (u32)remaining;
         u32 chunk_written = 0;
 
-        if (!WriteFile(handle, bytes + written, chunk, (LPDWORD)&chunk_written,
+        if (!WriteFile(handle, bytes + written, chunk, (u32*)&chunk_written,
                        0))
             return -CD_ERR_IO;
         if (chunk_written == 0)
@@ -135,9 +135,9 @@ ssize cd_print_set_color(cd_print_stream_t stream, cd_print_color_t color) {
     /* First use: find out if it's a console and remember what its colors were
      */
     if (g_cd_print_win_state[stream] == CD_PRINT_WIN_UNKNOWN) {
-        CONSOLE_SCREEN_BUFFER_INFO info;
+        cd_win32_console_screen_buffer_info_t info;
         if (GetConsoleScreenBufferInfo(handle, &info)) {
-            g_cd_print_win_default_attributes[stream] = info.wAttributes;
+            g_cd_print_win_default_attributes[stream] = info.attributes;
             g_cd_print_win_state[stream] = CD_PRINT_WIN_CONSOLE;
         } else {
             g_cd_print_win_state[stream] = CD_PRINT_WIN_NOT_CONSOLE;

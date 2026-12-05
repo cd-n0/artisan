@@ -1,7 +1,6 @@
 #!/bin/sh
 set -xe
-CC_WIN32=${CC:-x86_64-w64-mingw32-gcc}
-CC=${CC:-gcc}
+CC=${CC:-clang}
 CFLAGS="-march=native -mtune=native -ggdb
         -std=c99 -pedantic -Wall -Wextra
         -Wunused -Wunused-macros -Wunused-local-typedefs
@@ -16,6 +15,8 @@ CFLAGSLIBC="-DCD_RUNTIME_STDLIB -march=native -mtune=native -ggdb
         -Wunused -Wunused-macros -Wunused-local-typedefs
         -Wconversion -Wdouble-promotion -Wsign-conversion
         -Wvla -Wmissing-field-initializers -Wuninitialized -Winit-self"
+# Using console subsystem for now
+WINFLAGS="--target=x86_64-w64-windows-gnu -mconsole -lkernel32 -luser32 -Wl,-e,mainCRTStartup"
 SRCS="main.c"
 TEST_SRCS="tests/test_main.c"
 TARGET="${1:-main}"
@@ -25,7 +26,7 @@ main)
     $CC $CFLAGS $SRCS -o $TARGET
     ;;
 main_win32)
-    $CC_WIN32 $CFLAGSLIBC $SRCS -o $TARGET
+    $CC $CFLAGSLIBC $WINFLAGS $SRCS -o $TARGET
     ;;
 main_stdlib)
     $CC $CFLAGSLIBC -lc $SRCS -o $TARGET

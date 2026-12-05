@@ -1,7 +1,8 @@
 /* This entire thing is so tight knit with the platform itself, should probably
  * be a part of platform files but keep it here for now. */
 /* TODO: set up TLS */
-static CD_THREAD_LOCAL struct {
+/* static CD_THREAD_LOCAL struct { */
+static struct {
     cd_heap_t heap;
 } g_cd_thread_context;
 
@@ -32,7 +33,7 @@ typedef struct auxv_entry_s {
     } as;
 } auxv_entry_t;
 
-CD_NORETURN static void cd_start(long argc, char** argv) {
+CD_NORETURN void cd_start(long argc, char** argv) {
     char** envp = argv + argc + 1; /* +1 to skip argv's terminating NULL */
     while (*envp != 0) {           /* Ignore envp for now, hate this guy too */
         ++envp;
@@ -59,6 +60,8 @@ CD_NORETURN static void cd_start(long argc, char** argv) {
                            "xmm7", "xmm8", "xmm9", "xmm10", "xmm11", "xmm12",
                            "xmm13", "xmm14", "xmm15", "memory", "cc");
     exit(return_code);
+    CD_UNREACHABLE();
+    cd_start(0, 0); /* Will never reach here, it's to shut up the compiler. */
 }
 
 /* https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf section 3.4 */
@@ -70,8 +73,6 @@ CD_NAKED CD_NORETURN void _start(void) {
                          "and $-16, %rsp\n"    /* 16 byte align */
                          "call cd_start\n"
                          "ud2\n");
-    CD_UNREACHABLE();
-    cd_start(0, 0); /* Will never reach here, it's to shut up the compiler. */
 }
 #else
 #error                                                                         \
@@ -80,7 +81,13 @@ CD_NAKED CD_NORETURN void _start(void) {
 #else
 #error "Platform not supported, consider using C runtime of the platform."
 #endif
-#else
-/* TODO: initialize function for builds with libc (Currently only pagesize) */
+/* temporary */
 void cd_initialize(void) {}
+#else /* CD_RUNTIME_STDLIB */
+/* TODO: initialize function for builds with libc (Currently only pagesize) */
+void cd_initialize(void) {
+    if (0 == g_platform_info.page_size) {
+        g_platform_info.page_size = 4096; // lol
+    }
+}
 #endif

@@ -1,6 +1,8 @@
 #include "base/cdstd.h"
 
 i32 main(i32 argc, char **argv) {
+    cd_initialize();
+
     CD_UNUSED(argc);
     CD_UNUSED(argv);
     CD_LOGF("It's over :(");
